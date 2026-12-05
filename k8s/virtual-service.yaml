@@ -8,7 +8,10 @@ metadata:
 
 spec:
   hosts:
-    - stable-app.canary-app.svc.cluster.local
+    - "*"
+
+  gateways:
+    - canary-gateway
 
   http:
     - route:
