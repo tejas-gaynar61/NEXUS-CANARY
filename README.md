@@ -1,17 +1,49 @@
-
 # NEXUS CANARY
 ### Kubernetes Progressive Delivery Platform
 
-NEXUS CANARY is a Kubernetes progressive delivery project that demonstrates canary deployments using K3s and Istio.
+A cloud-native progressive delivery platform built using Kubernetes (K3s), Istio Service Mesh, Docker, and AWS EC2.
+
+NEXUS CANARY demonstrates how production applications can safely release new versions using canary deployments, weighted traffic routing, promotion, and rollback.
+
+## Architecture
+
+```text
+                 BROWSER / CLIENT
+                        |
+                        v
+               AWS EC2 PUBLIC IP
+                   Port 31295
+                        |
+                        v
+              ISTIO INGRESS GATEWAY
+                        |
+                        v
+                ISTIO VIRTUALSERVICE
+                        |
+                WEIGHTED ROUTING
+                   /         \
+                  /           \
+              80%               20%
+               |                 |
+               v                 v
+        STABLE APP V1      CANARY APP V2
+        (Production)       (New Release)
+               |                 |
+               v                 v
+          Kubernetes        Kubernetes
+           Deployment        Deployment
+```
 
 ## Project Overview
 
-The platform deploys two application versions:
+The platform deploys two versions of an NGINX application:
 
-- Stable v1: production application
-- Canary v2: new application release
+- Stable v1: Existing production version.
+- Canary v2: New application release.
 
-Istio manages traffic distribution between both versions without requiring application downtime.
+Istio controls incoming traffic and distributes requests between both versions using weighted routing.
+
+The canary release can be promoted to 100% or rolled back to the stable version.
 
 ## Technology Stack
 
@@ -21,51 +53,45 @@ Istio manages traffic distribution between both versions without requiring appli
 - Istio Service Mesh
 - Docker
 - NGINX
-- YAML
+- Kubernetes YAML
+- Git and GitHub
 
-## Architecture
+## Key Features
 
-Client Traffic
-      |
-      v
-Kubernetes Service
-      |
-      v
-Istio VirtualService
-      |
-      |--- 80% ---> Stable Application v1
-      |
-      |--- 20% ---> Canary Application v2
-
-## Features
-
-- Kubernetes deployments with multiple replicas
+- Kubernetes application deployments
 - Istio automatic sidecar injection
-- Version-based traffic routing
-- Weighted traffic splitting
-- Canary promotion to 100%
-- Rollback to stable version
-- HTTP traffic testing
+- Istio Ingress Gateway
+- External HTTP traffic routing
+- Weighted traffic distribution
+- 80/20 canary deployment
+- 100% canary promotion
+- 100% stable rollback
+- Request distribution testing
 
 ## Traffic Testing Results
 
-Initial 50-request test:
+### Initial 80/20 Traffic Split
 
-- Stable v1: 44 requests
-- Canary v2: 6 requests
+500 HTTP requests:
 
-500-request test:
+| Application | Requests | Percentage |
+|---|---:|---:|
+| Stable v1 | 406 | 81.2% |
+| Canary v2 | 94 | 18.8% |
 
-- Stable v1: 406 requests (81.2%)
-- Canary v2: 94 requests (18.8%)
+### Canary Promotion
 
-Promotion test:
+50 requests:
 
-- Canary v2: 50/50 requests
+- Canary v2: 50 requests
+- Traffic: 100%
 
-Rollback test:
+### Rollback
 
-- Stable v1: 50/50 requests
+50 requests:
+
+- Stable v1: 50 requests
+- Traffic: 100%
 
 ## Kubernetes Manifests
 
@@ -74,14 +100,15 @@ Rollback test:
 | stable-deployment.yaml | Stable v1 deployment |
 | canary-deployment.yaml | Canary v2 deployment |
 | service.yaml | Kubernetes Service |
-| destination-rule.yaml | Istio subsets |
+| destination-rule.yaml | Istio version subsets |
 | virtual-service.yaml | 80/20 traffic routing |
-| virtual-service-promote.yaml | Promote v2 |
-| virtual-service-rollback.yaml | Rollback to v1 |
+| virtual-service-promote.yaml | Promote canary |
+| virtual-service-rollback.yaml | Roll back to stable |
+| gateway.yaml | Istio Ingress Gateway configuration |
 
 ## Deployment Commands
 
-Apply the application resources:
+Deploy application resources:
 
 ```bash
 kubectl apply -f k8s/stable-deployment.yaml
@@ -89,10 +116,11 @@ kubectl apply -f k8s/canary-deployment.yaml
 kubectl apply -f k8s/service.yaml
 ```
 
-Apply Istio routing:
+Configure Istio routing:
 
 ```bash
 kubectl apply -f k8s/destination-rule.yaml
+kubectl apply -f k8s/gateway.yaml
 kubectl apply -f k8s/virtual-service.yaml
 ```
 
@@ -110,4 +138,6 @@ kubectl apply -f k8s/virtual-service-rollback.yaml
 
 ## Author
 
-DevOps / Cloud / Kubernetes Project
+DevOps | Cloud | Kubernetes | Progressive Delivery
+
+GitHub: https://github.com/tejas-gaynar61
