@@ -1,0 +1,23 @@
+
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+
+metadata:
+  name: canary-routing
+  namespace: canary-app
+
+spec:
+  hosts:
+    - stable-app.canary-app.svc.cluster.local
+
+  http:
+    - route:
+        - destination:
+            host: stable-app.canary-app.svc.cluster.local
+            subset: v1
+          weight: 80
+
+        - destination:
+            host: stable-app.canary-app.svc.cluster.local
+            subset: v2
+          weight: 20

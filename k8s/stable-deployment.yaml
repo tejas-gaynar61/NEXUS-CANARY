@@ -1,0 +1,53 @@
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: stable-app
+  namespace: canary-app
+  labels:
+    app: canary-demo
+    version: v1
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: canary-demo
+      version: v1
+
+  template:
+    metadata:
+      labels:
+        app: canary-demo
+        version: v1
+
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          imagePullPolicy: IfNotPresent
+
+          command:
+            - /bin/sh
+            - -c
+
+          args:
+            - |
+              echo '<html>
+              <head><title>NEXUS CANARY</title></head>
+              <body style="font-family:Arial;text-align:center;background:#101827;color:white;padding:80px">
+              <h1>STABLE VERSION V1</h1>
+              <h2>NEXUS CANARY PLATFORM</h2>
+              <p>Production Stable Application</p>
+              <p>Deployment: stable-app</p>
+              </body>
+              </html>' > /usr/share/nginx/html/index.html
+
+              exec nginx -g 'daemon off;'
+
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP

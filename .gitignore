@@ -1,0 +1,23 @@
+# Kubernetes local configuration
+.kube/
+kubeconfig
+*.kubeconfig
+
+# Secrets and credentials
+.env
+.env.*
+*.pem
+*.key
+secrets/
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.swp
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
